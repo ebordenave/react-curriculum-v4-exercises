@@ -14,7 +14,7 @@ const initialState = {
   },
 };
 
-// Context Prostate Component
+// Context Provider Component
 //
 // This component demonstrates the "useReducer + Context" pattern:
 // 1. useReducer creates a dispatch function that sends actions to surveyReducer
