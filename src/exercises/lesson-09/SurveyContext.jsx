@@ -27,7 +27,10 @@ export function SurveyProvider({ children }) {
   // useReducer returns [currentState, dispatch]
   // - state: current survey data + UI state
   // - dispatch: function to send actions to the reducer
-  const [state, dispatch] = useReducer(surveyReducer, initialState);
+  const [state, dispatch] = useReducer(
+    surveyReducer,
+    initialState
+  );
 
   return (
     // Both state AND dispatch are provided to all children

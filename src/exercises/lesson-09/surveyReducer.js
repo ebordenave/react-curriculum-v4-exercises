@@ -45,11 +45,16 @@ export function surveyReducer(state, action) {
         ...state,
         questions: [
           ...state.questions,
-          createNewQuestion(action.payload, state.questions.length),
+          createNewQuestion(
+            action.payload,
+            state.questions.length
+          ),
         ],
         survey: {
           ...state.survey,
-          lastModified: new Date().toISOString().split('T')[0],
+          lastModified: new Date()
+            .toISOString()
+            .split('T')[0],
         },
       };
 
@@ -58,7 +63,13 @@ export function surveyReducer(state, action) {
         ...state,
         questions: state.questions.map((q) =>
           q.id === action.payload.questionId
-            ? { ...q, options: [...q.options, action.payload.option] }
+            ? {
+                ...q,
+                options: [
+                  ...q.options,
+                  action.payload.option,
+                ],
+              }
             : q
         ),
       };
@@ -78,7 +89,9 @@ export function surveyReducer(state, action) {
         survey: {
           ...state.survey,
           title: action.payload.title,
-          lastModified: new Date().toISOString().split('T')[0],
+          lastModified: new Date()
+            .toISOString()
+            .split('T')[0],
         },
       };
 
@@ -96,13 +109,107 @@ export function surveyReducer(state, action) {
 
     case 'UPDATE_QUESTION_TEXT':
       // TODO: Implement this action
-      console.log('TODO: Implement UPDATE_QUESTION_TEXT action');
-      return state;
+      console.log(
+        'TODO: Implement UPDATE_QUESTION_TEXT action'
+      );
+      return {
+        ...state,
+        questions: state.questions.map((currentQuestion) =>
+          currentQuestion.id === action.payload.questionId
+            ? {
+                ...currentQuestion,
+                question: action.payload.question,
+              }
+            : currentQuestion
+        ),
+      };
 
+    // return state;
+    // state is the whole "BOX" of questions
     case 'DELETE_QUESTION':
       // TODO: Implement this action
       console.log('TODO: Implement DELETE_QUESTION action');
-      return state;
+      return {
+        ...state,
+        questions: state.questions.filter(
+          (currentQuestion) =>
+            currentQuestion.id !== action.payload.questionId
+        ),
+        ui: {
+          ...state.ui,
+          editingQuestionId:
+            action.payload.questionId ===
+            state.ui.editingQuestionId
+              ? null
+              : state.ui.editingQuestionId,
+        },
+      };
+    // return state;
+
+    case 'ADD_OPTION_TO_QUESTION':
+      //TODO: ADD NEW OPTION TO SPECIFIC QUESTION
+
+      return {
+        ...state,
+        questions: state.questions.map((q) =>
+          q.id === action.payload.questionId
+            ? {
+                ...q,
+                options: [
+                  ...q.options,
+                  action.payload.userOptionString,
+                ],
+              }
+            : q
+        ),
+      };
+
+    case 'UPDATE_OPTION_TEXT':
+      return {
+        ...state,
+        // Loop through the questions array
+        questions: state.questions.map((q) =>
+          // Loop through the options array
+          q.id === action.payload.questionId
+            ? {
+                ...q,
+                options: q.options.map((option, index) => {
+                  if (
+                    index === action.payload.optionIndex
+                  ) {
+                    return action.payload.newText;
+                  } else {
+                    return option;
+                  }
+                }),
+              }
+            : q
+        ),
+        ui: { ...state.ui, editingQuestionId: null },
+      };
+
+    case 'DELETE_OPTION_FROM_QUESTION':
+      return {
+        ...state,
+        // Loop through the questions array
+        questions: state.questions.map((q) =>
+          q.id === action.payload.questionId
+            ? {
+                ...q,
+                // Loop through the options array
+                options:
+                  q.options.length > 2
+                    ? q.options.filter((option, index) => {
+                        return (
+                          index !==
+                          action.payload.optionIndex
+                        );
+                      })
+                    : q.options,
+              }
+            : q
+        ),
+      };
 
     default:
       return state;
